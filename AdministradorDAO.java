@@ -2,6 +2,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -16,6 +17,12 @@ public class AdministradorDAO {
             "SELECT id_cliente, codigo_cliente, dui, nombre_completo, "
                     + "telefono, correo_electronico, direccion, estado "
                     + "FROM clientes WHERE id_cliente = ?";
+
+    private static final String SQL_INSERTAR_CLIENTE =
+            "INSERT INTO clientes "
+                    + "(codigo_cliente, dui, nombre_completo, telefono, "
+                    + "correo_electronico, direccion, estado) "
+                    + "VALUES (?, ?, ?, ?, ?, ?, ?)";
 
     private static final String SQL_CUENTAS =
             "SELECT ca.numero_cuenta, cl.nombre_completo AS nombre_cliente, "
@@ -88,6 +95,30 @@ public class AdministradorDAO {
         }
 
         return null;
+    }
+
+    public int insertarCliente(Cliente cliente) throws SQLException {
+        try (Connection conexion = Conexion.getConexion();
+                PreparedStatement sentencia = conexion.prepareStatement(
+                        SQL_INSERTAR_CLIENTE,
+                        Statement.RETURN_GENERATED_KEYS)) {
+            sentencia.setString(1, cliente.getCodigoCliente());
+            sentencia.setString(2, cliente.getDui());
+            sentencia.setString(3, cliente.getNombreCompleto());
+            sentencia.setString(4, cliente.getTelefono());
+            sentencia.setString(5, cliente.getCorreoElectronico());
+            sentencia.setString(6, cliente.getDireccion());
+            sentencia.setString(7, cliente.getEstado());
+            sentencia.executeUpdate();
+
+            try (ResultSet claves = sentencia.getGeneratedKeys()) {
+                if (claves.next()) {
+                    return claves.getInt(1);
+                }
+            }
+        }
+
+        return -1;
     }
 
     public List<CuentaReporte> listarCuentas() throws SQLException {

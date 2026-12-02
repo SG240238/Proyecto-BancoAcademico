@@ -11,6 +11,7 @@
 <body>
 <header><h1>Banco Académico · Administración</h1></header>
 <main>
+    <nav class="nav"><a href="<%= request.getContextPath() %>/logout">Cerrar sesión</a></nav>
     <p>Bienvenido, <strong><%= escapeHtml(adminSession.getAttribute("usuario")) %></strong>.</p>
     <h2>Administración</h2>
     <ul class="menu">

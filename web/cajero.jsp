@@ -57,7 +57,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
 @media(max-width:600px){header{align-items:flex-start;flex-direction:column}.wrap{margin:18px auto}.card{padding:16px}table{display:block;overflow-x:auto;white-space:nowrap}}
 </style></head>
 <body>
-<header><div><h1>Banco Académico</h1><p>Operaciones de caja · Gestión segura de cuentas y movimientos</p></div><div>Sesión: <strong><%=h(usuario)%></strong> &nbsp; <a class="btn secondary" href="inicio.jsp">Menú principal</a></div></header>
+<header><div><h1>Banco Académico</h1><p>Operaciones de caja · Gestión segura de cuentas y movimientos</p></div><div>Sesión: <strong><%=h(usuario)%></strong> &nbsp; <a class="btn secondary" href="inicio.jsp">Menú principal</a> &nbsp; <a class="btn danger" href="<%= request.getContextPath() %>/logout">Cerrar sesión</a></div></header>
 <main class="wrap">
 <% if (mensaje != null) { %><div class="notice success"><%=h(mensaje)%></div><% } %>
 <% if (errorFlash != null) { %><div class="notice failure"><%=h(errorFlash)%></div><% } %>

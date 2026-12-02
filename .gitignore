@@ -1,3 +1,8 @@
 *.class
 *.bak
 out/
+
+# Artefactos de build/ejecución local (no subir al repo)
+build_stage/
+tomcat_base/
+tomcat_run.log
