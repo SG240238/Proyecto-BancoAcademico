@@ -1,0 +1,41 @@
+<%!
+    private String escapeHtml(Object value) {
+        if (value == null) {
+            return "";
+        }
+
+        return value.toString()
+                .replace("&", "&amp;")
+                .replace("<", "&lt;")
+                .replace(">", "&gt;")
+                .replace("\"", "&quot;")
+                .replace("'", "&#39;");
+    }
+
+    private Object beanProperty(Object bean, String property)
+            throws jakarta.servlet.jsp.JspException {
+        if (bean == null) {
+            return null;
+        }
+
+        try {
+            return bean.getClass()
+                    .getMethod("get" + property)
+                    .invoke(bean);
+        } catch (ReflectiveOperationException e) {
+            throw new jakarta.servlet.jsp.JspException(
+                    "No se pudo leer la propiedad " + property + ".", e);
+        }
+    }
+%>
+<%
+    jakarta.servlet.http.HttpSession adminSession =
+            request.getSession(false);
+    if (adminSession == null
+            || adminSession.getAttribute("usuario") == null
+            || !"ADMINISTRADOR".equalsIgnoreCase(
+                    String.valueOf(adminSession.getAttribute("rol")))) {
+        response.sendRedirect(request.getContextPath() + "/index.jsp");
+        return;
+    }
+%>

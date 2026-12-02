@@ -1,0 +1,121 @@
+:root {
+    color-scheme: light;
+    font-family: Arial, Helvetica, sans-serif;
+    color: #23332d;
+    background: #f3f7f5;
+}
+
+body {
+    margin: 0;
+}
+
+header {
+    padding: 1.25rem 2rem;
+    color: #fff;
+    background: #245b49;
+}
+
+header h1 {
+    margin: 0;
+    font-size: 1.5rem;
+}
+
+main {
+    max-width: 1100px;
+    margin: 2rem auto;
+    padding: 0 1rem;
+}
+
+a {
+    color: #17684d;
+}
+
+.nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin: 1rem 0 1.5rem;
+}
+
+.card,
+.panel {
+    padding: 1.25rem;
+    border: 1px solid #d5e2dc;
+    border-radius: 8px;
+    background: #fff;
+}
+
+.menu {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 1rem;
+    padding: 0;
+    list-style: none;
+}
+
+.menu a {
+    display: block;
+    padding: 1rem;
+    border: 1px solid #d5e2dc;
+    border-radius: 8px;
+    background: #fff;
+    text-decoration: none;
+}
+
+.menu a:hover {
+    background: #e6f1ec;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #fff;
+}
+
+th,
+td {
+    padding: 0.7rem;
+    border: 1px solid #d5e2dc;
+    text-align: left;
+}
+
+th {
+    background: #e6f1ec;
+}
+
+.error {
+    padding: 0.8rem;
+    border-left: 4px solid #a52323;
+    color: #821b1b;
+    background: #fff0f0;
+}
+
+.total {
+    margin: 1rem 0;
+    color: #245b49;
+    font-size: 2rem;
+    font-weight: bold;
+}
+
+input,
+button {
+    padding: 0.6rem;
+}
+
+button {
+    border: 0;
+    border-radius: 4px;
+    color: white;
+    background: #245b49;
+    cursor: pointer;
+}
+
+@media (max-width: 700px) {
+    main {
+        overflow-x: auto;
+    }
+
+    header {
+        padding: 1rem;
+    }
+}
