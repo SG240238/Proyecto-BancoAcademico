@@ -1,0 +1,56 @@
+<%!
+    private String clienteEscape(Object value) {
+        if (value == null) {
+            return "";
+        }
+
+        return value.toString()
+                .replace("&", "&amp;")
+                .replace("<", "&lt;")
+                .replace(">", "&gt;")
+                .replace("\"", "&quot;")
+                .replace("'", "&#39;");
+    }
+
+    private Object clienteBeanProperty(Object bean, String property)
+            throws jakarta.servlet.jsp.JspException {
+        if (bean == null) {
+            return null;
+        }
+
+        try {
+            return bean.getClass()
+                    .getMethod("get" + property)
+                    .invoke(bean);
+        } catch (ReflectiveOperationException e) {
+            throw new jakarta.servlet.jsp.JspException(
+                    "No se pudo leer la propiedad " + property + ".", e);
+        }
+    }
+
+    private String clienteMoney(Object value)
+            throws jakarta.servlet.jsp.JspException {
+        if (value == null) {
+            return "$0.00";
+        }
+        if (!(value instanceof Number)) {
+            throw new jakarta.servlet.jsp.JspException(
+                    "El saldo no tiene formato numérico.");
+        }
+
+        return java.text.NumberFormat
+                .getCurrencyInstance(java.util.Locale.US)
+                .format(value);
+    }
+%>
+<%
+    jakarta.servlet.http.HttpSession clienteSesion =
+            request.getSession(false);
+    if (clienteSesion == null
+            || clienteSesion.getAttribute("usuario") == null
+            || !"CLIENTE".equals(
+                    String.valueOf(clienteSesion.getAttribute("rol")))) {
+        response.sendRedirect(request.getContextPath() + "/index.jsp");
+        return;
+    }
+%>
