@@ -7,7 +7,8 @@ Este módulo corresponde únicamente a las responsabilidades indicadas para Pers
 `JSP → CajeroServlet → JavaBeans (Cliente, Cuenta, Movimiento) → CajeroDAO → JDBC → MySQL`
 
 - `web/cajero.jsp`: interfaz del cajero.
-- `CajeroServlet.java`: recibe consultas y operaciones, valida la sesión y presenta mensajes.
+- `CajeroServlet.java`: recibe consultas y operaciones en `/cajero`, valida la sesión y presenta mensajes.
+- `CajeroFilter.java`: protege `/cajero` y el acceso directo a `cajero.jsp`, exigiendo el rol `CAJERO`.
 - `CajeroDAO.java`: consultas SQL y operaciones monetarias con transacciones JDBC.
 - `Movimiento.java`: JavaBean para el historial.
 - `Cuenta.java` y `Cliente.java`: modelos existentes reutilizados.
@@ -20,6 +21,7 @@ Este módulo corresponde únicamente a las responsabilidades indicadas para Pers
 - Los montos deben ser positivos y tener como máximo dos decimales.
 - Los depósitos, retiros y transferencias actualizan saldo y registran su transacción dentro de una misma transacción SQL; si falla un paso, se ejecuta rollback.
 - Las transferencias requieren dos cuentas distintas y activas; se registra el envío y la recepción.
+- El Servlet y la JSP vuelven a verificar el rol `CAJERO` como defensa adicional al filtro.
 - El historial muestra los movimientos más recientes (hasta 100) y la cuenta relacionada cuando aplica.
 
 ## Requisitos para ejecutar
@@ -42,8 +44,8 @@ El controlador JDBC de MySQL está incluido en `WEB-INF/lib` del WAR.
 1. Ejecuta el script SQL de la base de datos.
 2. Configura las variables de conexión indicadas arriba.
 3. Copia `BancoAcademico.war` a la carpeta `webapps` de Tomcat o despliega el WAR desde el administrador.
-4. Inicia sesión con un usuario existente en la tabla de usuarios.
-5. Abre **Módulo de cajero** desde el menú.
+4. Inicia sesión con un usuario existente cuyo rol sea `CAJERO`. Al regresar el LoginServlet a `inicio.jsp`, `CajeroFilter` redirige esa sesión a `/cajero`.
+5. Usa el módulo del cajero; el acceso directo a `/cajero` también exige el rol `CAJERO`.
 6. Prueba la búsqueda por código, DUI o nombre; consulta una cuenta; registra un depósito; prueba un retiro válido y otro superior al saldo; intenta retirar desde una cuenta inactiva o de un cliente inactivo; consulta movimientos; y prueba una transferencia entre dos cuentas activas.
 
 > Nota: el ZIP original no incluye datos de prueba ni una base de datos MySQL activa. La compilación de las clases Java se verificó, pero las operaciones SQL deben probarse contra la instancia MySQL del equipo.

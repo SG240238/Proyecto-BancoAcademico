@@ -5,24 +5,38 @@
         return String.valueOf(value).replace("&", "&amp;").replace("<", "&lt;")
             .replace(">", "&gt;").replace("\"", "&quot;").replace("'", "&#39;");
     }
+    private Object propiedad(Object bean, String nombre)
+            throws jakarta.servlet.jsp.JspException {
+        if (bean == null) return null;
+        try {
+            return bean.getClass().getMethod("get" + nombre).invoke(bean);
+        } catch (ReflectiveOperationException ex) {
+            throw new jakarta.servlet.jsp.JspException(
+                "No se pudo leer la propiedad " + nombre + ".", ex);
+        }
+    }
     private String dinero(Object value) {
         if (value == null) return "0.00";
         return new java.text.DecimalFormat("#,##0.00").format(value instanceof BigDecimal ? ((BigDecimal)value).doubleValue() : ((Number)value).doubleValue());
     }
 %>
 <%
-    if (session.getAttribute("usuario") == null) { response.sendRedirect("index.jsp"); return; }
+    if (session.getAttribute("usuario") == null
+            || !"CAJERO".equalsIgnoreCase(String.valueOf(session.getAttribute("rol")))) {
+        response.sendRedirect(request.getContextPath() + "/index.jsp");
+        return;
+    }
     String usuario = (String) session.getAttribute("usuario");
     String mensaje = (String) session.getAttribute("mensaje");
     String errorFlash = (String) session.getAttribute("error");
     session.removeAttribute("mensaje"); session.removeAttribute("error");
     String error = (String) request.getAttribute("error");
-    List<Cliente> clientes = (List<Cliente>) request.getAttribute("clientes");
-    List<Cuenta> cuentas = (List<Cuenta>) request.getAttribute("cuentas");
-    List<Movimiento> movimientos = (List<Movimiento>) request.getAttribute("movimientos");
-    Cliente cliente = (Cliente) request.getAttribute("clienteSeleccionado");
-    Cliente clienteCuenta = (Cliente) request.getAttribute("clienteCuenta");
-    Cuenta cuenta = (Cuenta) request.getAttribute("cuentaSeleccionada");
+    List<?> clientes = (List<?>) request.getAttribute("clientes");
+    List<?> cuentas = (List<?>) request.getAttribute("cuentas");
+    List<?> movimientos = (List<?>) request.getAttribute("movimientos");
+    Object cliente = request.getAttribute("clienteSeleccionado");
+    Object clienteCuenta = request.getAttribute("clienteCuenta");
+    Object cuenta = request.getAttribute("cuentaSeleccionada");
 %>
 <!DOCTYPE html>
 <html lang="es">
@@ -52,13 +66,13 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
 <section class="card"><h2>Buscar cliente</h2><form action="cajero" method="get"><input type="hidden" name="accion" value="buscarCliente"><label for="criterio">Código, DUI o nombre completo</label><input id="criterio" name="criterio" maxlength="120" required placeholder="Ej. CLI-001 o nombre"><button type="submit">Buscar cliente</button></form></section>
 <section class="card"><h2>Consultar cuenta y saldo</h2><form action="cajero" method="get"><input type="hidden" name="accion" value="consultarCuenta"><label for="numeroCuenta">Número de cuenta</label><input id="numeroCuenta" name="numeroCuenta" maxlength="20" required placeholder="Número de cuenta"><button type="submit">Consultar cuenta</button></form></section>
 </div>
-<% if (clientes != null) { %><section class="card"><h2>Resultados de clientes</h2><% if(clientes.isEmpty()){ %><p class="muted">No se encontraron clientes con ese criterio.</p><% } else { %><table><thead><tr><th>Código</th><th>Nombre</th><th>DUI</th><th>Estado</th><th>Acción</th></tr></thead><tbody><% for(Cliente c:clientes){ %><tr><td><%=h(c.getCodigoCliente())%></td><td><%=h(c.getNombreCompleto())%></td><td><%=h(c.getDui())%></td><td><span class="pill"><%=h(c.getEstado())%></span></td><td><a class="btn secondary" href="cajero?accion=verCuentas&idCliente=<%=c.getIdCliente()%>">Ver cuentas</a></td></tr><% } %></tbody></table><% } %></section><% } %>
-<% if (cliente != null) { %><section class="card"><h2>Cuentas del cliente</h2><p><strong><%=h(cliente.getNombreCompleto())%></strong> · <%=h(cliente.getCodigoCliente())%> · Estado: <%=h(cliente.getEstado())%></p><% if(cuentas==null || cuentas.isEmpty()){ %><p class="muted">Este cliente no tiene cuentas registradas.</p><% } else { %><table><thead><tr><th>Número</th><th>Saldo</th><th>Estado</th><th></th></tr></thead><tbody><% for(Cuenta c:cuentas){ %><tr><td><%=h(c.getNumeroCuenta())%></td><td>$<%=dinero(c.getSaldo())%></td><td><%=h(c.getEstado())%></td><td><a class="btn secondary" href="cajero?accion=consultarCuenta&numeroCuenta=<%=java.net.URLEncoder.encode(c.getNumeroCuenta(),"UTF-8")%>">Consultar</a></td></tr><% } %></tbody></table><% } %></section><% } %>
-<% if (cuenta != null) { %><section class="card"><h2>Detalle de cuenta</h2><div class="grid"><div><p class="muted">Número de cuenta</p><strong><%=h(cuenta.getNumeroCuenta())%></strong><p class="muted">Titular</p><strong><%=h(clienteCuenta==null?"No disponible":clienteCuenta.getNombreCompleto())%></strong><p class="muted">Estado de cuenta</p><span class="pill"><%=h(cuenta.getEstado())%></span></div><div><p class="muted">Saldo disponible</p><div class="balance">$<%=dinero(cuenta.getSaldo())%></div><a class="btn secondary" href="cajero?accion=movimientos&numeroCuenta=<%=java.net.URLEncoder.encode(cuenta.getNumeroCuenta(),"UTF-8")%>">Consultar movimientos</a></div></div></section>
+<% if (clientes != null) { %><section class="card"><h2>Resultados de clientes</h2><% if(clientes.isEmpty()){ %><p class="muted">No se encontraron clientes con ese criterio.</p><% } else { %><table><thead><tr><th>Código</th><th>Nombre</th><th>DUI</th><th>Estado</th><th>Acción</th></tr></thead><tbody><% for(Object c:clientes){ %><tr><td><%=h(propiedad(c,"CodigoCliente"))%></td><td><%=h(propiedad(c,"NombreCompleto"))%></td><td><%=h(propiedad(c,"Dui"))%></td><td><span class="pill"><%=h(propiedad(c,"Estado"))%></span></td><td><a class="btn secondary" href="cajero?accion=verCuentas&idCliente=<%=h(propiedad(c,"IdCliente"))%>">Ver cuentas</a></td></tr><% } %></tbody></table><% } %></section><% } %>
+<% if (cliente != null) { %><section class="card"><h2>Cuentas del cliente</h2><p><strong><%=h(propiedad(cliente,"NombreCompleto"))%></strong> · <%=h(propiedad(cliente,"CodigoCliente"))%> · Estado: <%=h(propiedad(cliente,"Estado"))%></p><% if(cuentas==null || cuentas.isEmpty()){ %><p class="muted">Este cliente no tiene cuentas registradas.</p><% } else { %><table><thead><tr><th>Número</th><th>Saldo</th><th>Estado</th><th></th></tr></thead><tbody><% for(Object c:cuentas){ %><tr><td><%=h(propiedad(c,"NumeroCuenta"))%></td><td>$<%=dinero(propiedad(c,"Saldo"))%></td><td><%=h(propiedad(c,"Estado"))%></td><td><a class="btn secondary" href="cajero?accion=consultarCuenta&numeroCuenta=<%=java.net.URLEncoder.encode(String.valueOf(propiedad(c,"NumeroCuenta")),"UTF-8")%>">Consultar</a></td></tr><% } %></tbody></table><% } %></section><% } %>
+<% if (cuenta != null) { %><section class="card"><h2>Detalle de cuenta</h2><div class="grid"><div><p class="muted">Número de cuenta</p><strong><%=h(propiedad(cuenta,"NumeroCuenta"))%></strong><p class="muted">Titular</p><strong><%=h(clienteCuenta==null?"No disponible":propiedad(clienteCuenta,"NombreCompleto"))%></strong><p class="muted">Estado de cuenta</p><span class="pill"><%=h(propiedad(cuenta,"Estado"))%></span></div><div><p class="muted">Saldo disponible</p><div class="balance">$<%=dinero(propiedad(cuenta,"Saldo"))%></div><a class="btn secondary" href="cajero?accion=movimientos&numeroCuenta=<%=java.net.URLEncoder.encode(String.valueOf(propiedad(cuenta,"NumeroCuenta")),"UTF-8")%>">Consultar movimientos</a></div></div></section>
 <div class="grid">
-<section class="card"><h2>Depósito</h2><form action="cajero" method="post"><input type="hidden" name="accion" value="depositar"><input type="hidden" name="numeroCuenta" value="<%=h(cuenta.getNumeroCuenta())%>"><label>Monto ($)</label><input type="number" name="monto" min="0.01" step="0.01" max="9999999999.99" required placeholder="0.00"><button type="submit">Registrar depósito</button></form></section>
-<section class="card"><h2>Retiro</h2><form action="cajero" method="post"><input type="hidden" name="accion" value="retirar"><input type="hidden" name="numeroCuenta" value="<%=h(cuenta.getNumeroCuenta())%>"><label>Monto ($)</label><input type="number" name="monto" min="0.01" step="0.01" max="9999999999.99" required placeholder="0.00"><button class="danger" type="submit">Registrar retiro</button></form></section>
-<section class="card"><h2>Transferencia</h2><form action="cajero" method="post"><input type="hidden" name="accion" value="transferir"><label>Cuenta origen</label><input name="cuentaOrigen" value="<%=h(cuenta.getNumeroCuenta())%>" readonly><label>Cuenta destino</label><input name="cuentaDestino" maxlength="20" required placeholder="Número de cuenta destino"><label>Monto ($)</label><input type="number" name="monto" min="0.01" step="0.01" required placeholder="0.00"><button type="submit">Realizar transferencia</button></form></section>
+<section class="card"><h2>Depósito</h2><form action="cajero" method="post"><input type="hidden" name="accion" value="depositar"><input type="hidden" name="numeroCuenta" value="<%=h(propiedad(cuenta,"NumeroCuenta"))%>"><label>Monto ($)</label><input type="number" name="monto" min="0.01" step="0.01" max="9999999999.99" required placeholder="0.00"><button type="submit">Registrar depósito</button></form></section>
+<section class="card"><h2>Retiro</h2><form action="cajero" method="post"><input type="hidden" name="accion" value="retirar"><input type="hidden" name="numeroCuenta" value="<%=h(propiedad(cuenta,"NumeroCuenta"))%>"><label>Monto ($)</label><input type="number" name="monto" min="0.01" step="0.01" max="9999999999.99" required placeholder="0.00"><button class="danger" type="submit">Registrar retiro</button></form></section>
+<section class="card"><h2>Transferencia</h2><form action="cajero" method="post"><input type="hidden" name="accion" value="transferir"><label>Cuenta origen</label><input name="cuentaOrigen" value="<%=h(propiedad(cuenta,"NumeroCuenta"))%>" readonly><label>Cuenta destino</label><input name="cuentaDestino" maxlength="20" required placeholder="Número de cuenta destino"><label>Monto ($)</label><input type="number" name="monto" min="0.01" step="0.01" max="9999999999.99" required placeholder="0.00"><button type="submit">Realizar transferencia</button></form></section>
 </div><% } %>
-<% if (movimientos != null) { %><section class="card"><h2>Historial de movimientos · <%=h(cuenta==null?request.getParameter("numeroCuenta"):cuenta.getNumeroCuenta())%></h2><% if(movimientos.isEmpty()){ %><p class="muted">Esta cuenta todavía no tiene movimientos.</p><% } else { %><table><thead><tr><th>Fecha</th><th>Tipo</th><th>Monto</th><th>Cuenta relacionada</th></tr></thead><tbody><% for(Movimiento m:movimientos){ %><tr><td><%=h(m.getFecha())%></td><td><%=h(m.getTipo())%></td><td>$<%=dinero(m.getMonto())%></td><td><%=h(m.getCuentaRelacionada()==null?"—":m.getCuentaRelacionada())%></td></tr><% } %></tbody></table><% } %></section><% } %>
+<% if (movimientos != null) { %><section class="card"><h2>Historial de movimientos · <%=h(cuenta==null?request.getParameter("numeroCuenta"):propiedad(cuenta,"NumeroCuenta"))%></h2><% if(movimientos.isEmpty()){ %><p class="muted">Esta cuenta todavía no tiene movimientos.</p><% } else { %><table><thead><tr><th>Fecha</th><th>Tipo</th><th>Monto</th><th>Cuenta relacionada</th></tr></thead><tbody><% for(Object m:movimientos){ %><tr><td><%=h(propiedad(m,"Fecha"))%></td><td><%=h(propiedad(m,"Tipo"))%></td><td>$<%=dinero(propiedad(m,"Monto"))%></td><td><%=h(propiedad(m,"CuentaRelacionada")==null?"—":propiedad(m,"CuentaRelacionada"))%></td></tr><% } %></tbody></table><% } %></section><% } %>
 </main><footer>Banco Académico · Módulo de cajero</footer></body></html>

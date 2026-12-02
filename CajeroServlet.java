@@ -2,18 +2,25 @@ import java.io.IOException;
 import java.math.BigDecimal;
 import java.sql.SQLException;
 import jakarta.servlet.ServletException;
+import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 /** Controlador web del módulo de cajero. */
+@WebServlet("/cajero")
 public class CajeroServlet extends HttpServlet {
     private static final long serialVersionUID = 1L;
     private final CajeroDAO dao = new CajeroDAO();
 
     private boolean validarSesion(HttpServletRequest request, HttpServletResponse response) throws IOException {
-        if (request.getSession(false) == null || request.getSession(false).getAttribute("usuario") == null) {
-            response.sendRedirect("index.jsp?error=sesion");
+        jakarta.servlet.http.HttpSession sesion = request.getSession(false);
+        if (sesion == null
+                || sesion.getAttribute("usuario") == null
+                || !"CAJERO".equalsIgnoreCase(
+                        String.valueOf(sesion.getAttribute("rol")))) {
+            response.sendRedirect(
+                    request.getContextPath() + "/index.jsp?error=sesion");
             return false;
         }
         return true;
@@ -49,7 +56,7 @@ public class CajeroServlet extends HttpServlet {
             log("Error consultando información del cajero", ex);
             request.setAttribute("error", "No fue posible consultar la información. Verifica la conexión con MySQL.");
         }
-        request.getRequestDispatcher("cajero.jsp").forward(request, response);
+        request.getRequestDispatcher("/cajero.jsp").forward(request, response);
     }
 
     private BigDecimal leerMonto(HttpServletRequest request) {
@@ -91,6 +98,9 @@ public class CajeroServlet extends HttpServlet {
         }
         String cuenta = request.getParameter("numeroCuenta");
         if (cuenta == null || cuenta.trim().isEmpty()) cuenta = request.getParameter("cuentaOrigen");
-        response.sendRedirect("cajero" + (cuenta == null ? "" : "?accion=consultarCuenta&numeroCuenta=" + java.net.URLEncoder.encode(cuenta, java.nio.charset.StandardCharsets.UTF_8)));
+        response.sendRedirect(request.getContextPath() + "/cajero"
+                + (cuenta == null ? "" : "?accion=consultarCuenta&numeroCuenta="
+                        + java.net.URLEncoder.encode(cuenta,
+                                java.nio.charset.StandardCharsets.UTF_8)));
     }
 }
