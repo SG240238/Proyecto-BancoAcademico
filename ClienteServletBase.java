@@ -11,7 +11,7 @@ public abstract class ClienteServletBase extends HttpServlet {
         HttpSession sesion = request.getSession(false);
         if (sesion == null
                 || sesion.getAttribute("usuario") == null
-                || !"CLIENTE".equals(
+                || !"CLIENTE".equalsIgnoreCase(
                         String.valueOf(sesion.getAttribute("rol")))) {
             response.sendRedirect(
                     request.getContextPath() + "/index.jsp");

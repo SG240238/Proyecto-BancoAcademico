@@ -48,7 +48,7 @@
             request.getSession(false);
     if (clienteSesion == null
             || clienteSesion.getAttribute("usuario") == null
-            || !"CLIENTE".equals(
+            || !"CLIENTE".equalsIgnoreCase(
                     String.valueOf(clienteSesion.getAttribute("rol")))) {
         response.sendRedirect(request.getContextPath() + "/index.jsp");
         return;

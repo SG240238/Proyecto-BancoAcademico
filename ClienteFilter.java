@@ -9,7 +9,8 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
-@WebFilter({ "/cliente/*", "/cajero", "/cajero/*", "/cajero.jsp" })
+@WebFilter({ "/cliente/*", "/cajero", "/cajero/*", "/cajero.jsp",
+        "/inicio.jsp" })
 public class ClienteFilter implements Filter {
 
     @Override
@@ -19,11 +20,26 @@ public class ClienteFilter implements Filter {
         HttpServletResponse respuesta = (HttpServletResponse) response;
         String servletPath = solicitud.getServletPath();
 
+        if ("/inicio.jsp".equals(servletPath)) {
+            HttpSession sesion = solicitud.getSession(false);
+            if (sesion != null
+                    && sesion.getAttribute("usuario") != null
+                    && "CLIENTE".equalsIgnoreCase(
+                            String.valueOf(sesion.getAttribute("rol")))) {
+                respuesta.sendRedirect(
+                        solicitud.getContextPath() + "/cliente/index.jsp");
+                return;
+            }
+
+            chain.doFilter(request, response);
+            return;
+        }
+
         if (esRutaCliente(servletPath)) {
             HttpSession sesion = solicitud.getSession(false);
             if (sesion == null
                     || sesion.getAttribute("usuario") == null
-                    || !"CLIENTE".equals(
+                    || !"CLIENTE".equalsIgnoreCase(
                             String.valueOf(sesion.getAttribute("rol")))) {
                 respuesta.sendRedirect(
                         solicitud.getContextPath() + "/index.jsp");
@@ -32,7 +48,7 @@ public class ClienteFilter implements Filter {
         } else if (esRutaCajero(servletPath)) {
             HttpSession sesion = solicitud.getSession(false);
             if (sesion != null
-                    && "CLIENTE".equals(
+                    && "CLIENTE".equalsIgnoreCase(
                             String.valueOf(sesion.getAttribute("rol")))) {
                 respuesta.sendError(HttpServletResponse.SC_FORBIDDEN);
                 return;
