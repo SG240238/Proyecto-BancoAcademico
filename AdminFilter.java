@@ -9,7 +9,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
-@WebFilter("/admin/*")
+@WebFilter({ "/admin/*", "/inicio.jsp" })
 public class AdminFilter implements Filter {
 
     @Override
@@ -18,11 +18,23 @@ public class AdminFilter implements Filter {
         HttpServletRequest solicitud = (HttpServletRequest) request;
         HttpServletResponse respuesta = (HttpServletResponse) response;
         HttpSession sesion = solicitud.getSession(false);
+        boolean esAdministrador = sesion != null
+                && sesion.getAttribute("usuario") != null
+                && "ADMINISTRADOR".equalsIgnoreCase(
+                        String.valueOf(sesion.getAttribute("rol")));
 
-        if (sesion == null
-                || sesion.getAttribute("usuario") == null
-                || !"ADMINISTRADOR".equalsIgnoreCase(
-                        String.valueOf(sesion.getAttribute("rol")))) {
+        if ("/inicio.jsp".equals(solicitud.getServletPath())) {
+            if (esAdministrador) {
+                respuesta.sendRedirect(
+                        solicitud.getContextPath() + "/admin/index.jsp");
+                return;
+            }
+
+            chain.doFilter(request, response);
+            return;
+        }
+
+        if (!esAdministrador) {
             respuesta.sendRedirect(
                     solicitud.getContextPath() + "/index.jsp");
             return;
